@@ -43,4 +43,4 @@ dependencies {
     implementation("androidx.compose.material3:material3")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
-}
+implementation("org.osmdroid:osmdroid-android:6.1.20")}

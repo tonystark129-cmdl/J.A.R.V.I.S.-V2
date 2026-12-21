@@ -8,18 +8,17 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jarvis.ai.ui.HologramDashboard
 
 private val Cyan = Color(0xFF00E5FF)
 private val Background = Color(0xFF020914)
@@ -27,6 +26,7 @@ private val Background = Color(0xFF020914)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         window.statusBarColor = android.graphics.Color.rgb(2, 9, 20)
         window.navigationBarColor = android.graphics.Color.rgb(2, 9, 20)
 
@@ -42,6 +42,15 @@ class MainActivity : ComponentActivity() {
 fun JarvisScreen() {
     var command by remember { mutableStateOf("") }
     var response by remember { mutableStateOf("SYSTEM ONLINE") }
+    var selectedCity by remember { mutableStateOf<String?>(null) }
+
+    if (selectedCity != null) {
+        HologramDashboard(
+            city = selectedCity!!,
+            onClose = { selectedCity = null }
+        )
+        return
+    }
 
     val infinite = rememberInfiniteTransition(label = "core")
     val rotation by infinite.animateFloat(
@@ -51,16 +60,6 @@ fun JarvisScreen() {
             animation = tween(9000, easing = LinearEasing)
         ),
         label = "rotation"
-    )
-
-    val pulse by infinite.animateFloat(
-        initialValue = 0.88f,
-        targetValue = 1.12f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulse"
     )
 
     Column(
@@ -89,104 +88,47 @@ fun JarvisScreen() {
 
         Spacer(Modifier.height(34.dp))
 
-        Box(
-            modifier = Modifier.size(270.dp),
-            contentAlignment = Alignment.Center
+        Canvas(
+            modifier = Modifier.size(270.dp)
         ) {
-            Canvas(Modifier.fillMaxSize()) {
-                val center = Offset(size.width / 2, size.height / 2)
-                val radius = size.minDimension * 0.44f
+            val center = androidx.compose.ui.geometry.Offset(
+                size.width / 2,
+                size.height / 2
+            )
+            val radius = size.minDimension * 0.42f
 
-                drawCircle(
-                    Cyan.copy(alpha = 0.10f),
-                    radius = radius * pulse,
-                    center = center
-                )
+            drawCircle(
+                Cyan.copy(alpha = 0.12f),
+                radius = radius,
+                center = center
+            )
 
-                drawCircle(
-                    Cyan.copy(alpha = 0.8f),
-                    radius = radius,
-                    center = center,
-                    style = Stroke(width = 2.dp.toPx())
-                )
+            drawCircle(
+                Cyan,
+                radius = radius,
+                center = center,
+                style = Stroke(width = 3.dp.toPx())
+            )
 
-                drawCircle(
-                    Cyan.copy(alpha = 0.45f),
-                    radius = radius * 0.76f,
-                    center = center,
-                    style = Stroke(width = 1.dp.toPx())
-                )
+            drawArc(
+                Cyan,
+                rotation,
+                90f,
+                false,
+                style = Stroke(width = 6.dp.toPx())
+            )
 
-                drawArc(
-                    color = Cyan,
-                    startAngle = rotation,
-                    sweepAngle = 75f,
-                    useCenter = false,
-                    topLeft = Offset(
-                        center.x - radius * 0.85f,
-                        center.y - radius * 0.85f
-                    ),
-                    size = androidx.compose.ui.geometry.Size(
-                        radius * 1.7f,
-                        radius * 1.7f
-                    ),
-                    style = Stroke(width = 5.dp.toPx())
-                )
-
-                drawCircle(
-                    Cyan.copy(alpha = 0.85f),
-                    radius = radius * 0.34f,
-                    center = center,
-                    style = Stroke(width = 3.dp.toPx())
-                )
-
-                for (i in 0 until 36) {
-                    val angle = Math.toRadians(i * 10.0)
-                    val inner = radius * 0.87f
-                    val outer = radius * 0.95f
-
-                    val start = Offset(
-                        center.x + kotlin.math.cos(angle).toFloat() * inner,
-                        center.y + kotlin.math.sin(angle).toFloat() * inner
-                    )
-                    val end = Offset(
-                        center.x + kotlin.math.cos(angle).toFloat() * outer,
-                        center.y + kotlin.math.sin(angle).toFloat() * outer
-                    )
-
-                    drawLine(
-                        Cyan.copy(alpha = 0.7f),
-                        start,
-                        end,
-                        strokeWidth = 2.dp.toPx()
-                    )
-                }
-            }
-
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    "J",
-                    color = Color.White,
-                    fontSize = 65.sp,
-                    fontWeight = FontWeight.ExtraLight
-                )
-                Text(
-                    "AI CORE",
-                    color = Cyan,
-                    fontSize = 10.sp,
-                    letterSpacing = 3.sp
-                )
-            }
+            drawCircle(
+                Cyan.copy(alpha = 0.7f),
+                radius = radius * 0.45f,
+                center = center,
+                style = Stroke(width = 3.dp.toPx())
+            )
         }
 
         Spacer(Modifier.height(22.dp))
 
-        Text(
-            response,
-            color = Cyan,
-            fontSize = 13.sp,
-            letterSpacing = 2.sp
-        )
+        Text(response, color = Cyan, fontSize = 13.sp)
 
         Spacer(Modifier.height(25.dp))
 
@@ -198,13 +140,11 @@ fun JarvisScreen() {
                 Text("Ask JARVIS anything...", color = Color.Gray)
             },
             singleLine = true,
-            shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = Color.White,
                 unfocusedTextColor = Color.White,
                 focusedBorderColor = Cyan,
-                unfocusedBorderColor = Cyan.copy(alpha = 0.4f),
-                cursorColor = Cyan
+                unfocusedBorderColor = Cyan.copy(alpha = 0.4f)
             )
         )
 
@@ -212,10 +152,18 @@ fun JarvisScreen() {
 
         Button(
             onClick = {
-                response = if (command.isNotBlank()) {
-                    "COMMAND RECEIVED: ${command.uppercase()}"
+                val text = command.trim()
+                val match = Regex(
+                    """(?i)(?:show me|open|analyze)\s+(.+)"""
+                ).find(text)
+
+                if (match != null) {
+                    selectedCity = match.groupValues[1]
+                        .trim()
+                        .removeSuffix(".")
+                    response = "HOLOGRAM ACTIVATED"
                 } else {
-                    "AWAITING COMMAND"
+                    response = "COMMAND RECEIVED"
                 }
             },
             modifier = Modifier
@@ -233,17 +181,6 @@ fun JarvisScreen() {
             )
         }
 
-        Spacer(Modifier.height(25.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            StatusItem("AI CORE", "ONLINE")
-            StatusItem("VOICE", "READY")
-            StatusItem("NETWORK", "READY")
-        }
-
         Spacer(Modifier.weight(1f))
 
         Text(
@@ -251,20 +188,6 @@ fun JarvisScreen() {
             color = Color.Gray,
             fontSize = 9.sp,
             letterSpacing = 2.sp
-        )
-    }
-}
-
-@Composable
-fun StatusItem(title: String, value: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(title, color = Color.Gray, fontSize = 9.sp)
-        Spacer(Modifier.height(5.dp))
-        Text(
-            value,
-            color = Cyan,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold
         )
     }
 }

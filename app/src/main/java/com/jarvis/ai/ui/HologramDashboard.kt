@@ -45,7 +45,6 @@ fun HologramDashboard(
                     fontWeight = FontWeight.Bold
                 )
             }
-
             TextButton(onClick = onClose) {
                 Text("CLOSE X", color = Cyan)
             }
@@ -57,10 +56,12 @@ fun HologramDashboard(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
-                HologramPanel("GLOBAL MAP", "LOCATION MODULE") {
-                    Text(
-                        "Location: $city\nInteractive map integration pending.",
-                        color = Color.White
+                HologramPanel("GLOBAL MAP", "OPENSTREETMAP") {
+                    GlobalMap(
+                        city = city,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(250.dp)
                     )
                 }
             }
@@ -114,13 +115,9 @@ fun HologramPanel(
             fontWeight = FontWeight.Bold,
             letterSpacing = 2.sp
         )
-
         Spacer(Modifier.height(5.dp))
-
         Text(status, color = Color.Gray, fontSize = 9.sp)
-
         Spacer(Modifier.height(14.dp))
-
         content()
     }
 }
